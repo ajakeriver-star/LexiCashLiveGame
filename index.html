@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LexiCash Live | Real-Time Classroom Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      user-select: none;
+    }
+    .glass {
+      background: rgba(30, 41, 59, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .btn-push {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-push:active {
+      transform: translateY(3px);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.3s ease-in-out;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 15px rgba(16, 185, 129, 0.3); }
+      50% { box-shadow: 0 0 28px rgba(16, 185, 129, 0.7); }
+    }
+    .glow-emerald {
+      animation: pulseGlow 2s infinite;
+    }
+    .blurred-sabotage {
+      filter: blur(6px);
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP BAR -->
+  <header class="border-b border-slate-800 bg-slate-900/90 px-4 py-3 flex items-center justify-between sticky top-0 z-40">
+    <div class="flex items-center gap-2.5 cursor-pointer" onclick="location.reload()">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg">
+        $
+      </div>
+      <div>
+        <span class="font-extrabold text-lg tracking-tight text-white">LexiCash <span class="text-emerald-400">Live</span></span>
+        <span id="connectionBadge" class="ml-2 text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-semibold">Connecting...</span>
+      </div>
+    </div>
+    <div id="headerRight" class="flex items-center gap-3 text-sm"></div>
+  </header>
+
+  <!-- TEACHER PASSWORD MODAL -->
+  <div id="teacherAuthModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="teacherAuthCard" class="glass rounded-2xl p-6 max-w-sm w-full border-t-4 border-t-indigo-400 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-2xl">🔐</span>
+        <button id="btnCloseAuthModal" class="text-slate-400 hover:text-white font-bold text-lg px-2">✕</button>
+      </div>
+      <h3 class="text-xl font-black text-white mb-1">Teacher Access</h3>
+      <p class="text-slate-400 text-xs mb-4">Enter the instructor password to host live rooms and manage the question bank.</p>
+
+      <div class="space-y-3">
+        <input id="teacherPassInput" type="password" placeholder="Password..."
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white font-semibold focus:outline-none focus:border-indigo-400" />
+        <p id="teacherAuthError" class="hidden text-xs font-bold text-rose-400">Incorrect password. Please try again.</p>
+        <button id="btnSubmitTeacherPass" class="w-full py-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-sm shadow-lg btn-push">
+          Unlock Panel →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 flex flex-col max-w-6xl w-full mx-auto p-4 md:p-6">
+
+    <!-- ================= SCREEN 1: HOME / ROLE SELECTION ================= -->
+    <section id="viewHome" class="flex-1 flex flex-col items-center justify-center py-6">
+      <div class="text-center max-w-xl mb-8">
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-3">
+          Classroom Live Game • Free &amp; Real-Time
+        </span>
+        <h1 class="text-4xl md:text-5xl font-black tracking-tight mb-3 bg-gradient-to-r from-white via-slate-200 to-emerald-300 bg-clip-text text-transparent">
+          Answer, invest, and rule the board
+        </h1>
+        <p class="text-slate-400 text-base">
+          Interactive live classroom game. Students earn cash by answering questions and buy upgrades or sabotages in real time by MEEVA Abraham Jacob Rivera Moreno.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6 w-full max-w-3xl">
+        <!-- Student Card -->
+        <div class="glass rounded-2xl p-6 flex flex-col justify-between border-t-4 border-t-emerald-400">
+          <div>
+            <div class="text-3xl mb-2">🎮</div>
+            <h2 class="text-2xl font-extrabold text-white mb-1">I'm a Student</h2>
+            <p class="text-slate-400 text-sm mb-5">Join an active session using the room code displayed by your teacher.</p>
+            
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Room Code</label>
+                <input id="joinRoomCode" type="text" maxlength="6" placeholder="e.g. UTR842"
+                  class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-3 text-center text-xl font-black tracking-widest uppercase text-emerald-400 focus:outline-none focus:border-emerald-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Your Name</label>
+                <input id="joinPlayerName" type="text" maxlength="18" placeholder="e.g. Sophia M."
+                  class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-2.5 text-white font-semibold focus:outline-none focus:border-emerald-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Choose Your Avatar</label>
+                <div id="avatarPicker" class="grid grid-cols-6 gap-2">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button id="btnJoinGame" class="mt-6 w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-lg shadow-lg shadow-emerald-500/20 btn-push">
+            Join Game →
+          </button>
+        </div>
+
+        <!-- Teacher Card -->
+        <div class="glass rounded-2xl p-6 flex flex-col justify-between border-t-4 border-t-indigo-400">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-3xl">👨‍🏫</span>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 font-bold border border-indigo-500/30">🔒 Protected</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-white mb-1">I'm a Teacher</h2>
+            <p class="text-slate-400 text-sm mb-5">Host a live room, upload custom CSV question sets, and project the live leaderboard.</p>
+            
+            <ul class="space-y-2.5 text-sm text-slate-300 bg-slate-950/50 p-4 rounded-xl border border-slate-800">
+              <li class="flex items-center gap-2"><span class="text-indigo-400">✔</span> Preloaded English A2–B1 Question Bank</li>
+              <li class="flex items-center gap-2"><span class="text-indigo-400">✔</span> Import and export questions via CSV</li>
+              <li class="flex items-center gap-2"><span class="text-indigo-400">✔</span> Live upgrades and sabotage shop</li>
+              <li class="flex items-center gap-2"><span class="text-indigo-400">✔</span> Downloadable student accuracy report</li>
+            </ul>
+          </div>
+
+          <div class="mt-6 space-y-2.5">
+            <button id="btnOpenHostSetup" class="w-full py-3.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-lg shadow-lg shadow-indigo-500/20 btn-push">
+              Host Live Room 🔒
+            </button>
+            <button id="btnStartSoloDemo" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm border border-slate-700">
+              Try Quick Solo Demo (No Room)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 2: TEACHER SETUP ================= -->
+    <section id="viewHostSetup" class="hidden flex-1 flex-col gap-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-black text-white">Game Setup</h2>
+          <p class="text-slate-400 text-sm">Configure match rules and edit or import your question bank.</p>
+        </div>
+        <button onclick="showView('viewHome')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">
+          ← Back
+        </button>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6">
+        <!-- Room Settings -->
+        <div class="glass rounded-2xl p-5 space-y-4 h-fit">
+          <h3 class="font-bold text-lg text-indigo-300 border-b border-slate-800 pb-2">1. Room Rules</h3>
+          
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Win Condition</label>
+            <select id="hostGameMode" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-semibold">
+              <option value="time">Timed Match (Richest player wins)</option>
+              <option value="target">Cash Goal (Race to target)</option>
+            </select>
+          </div>
+
+          <div id="hostDurationBox">
+            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Duration (Minutes)</label>
+            <select id="hostDuration" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-semibold">
+              <option value="180">3 Minutes (Quick)</option>
+              <option value="300" selected>5 Minutes (Standard)</option>
+              <option value="480">8 Minutes (Extended)</option>
+              <option value="600">10 Minutes (Tournament)</option>
+            </select>
+          </div>
+
+          <div id="hostTargetBox" class="hidden">
+            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Target Cash ($)</label>
+            <select id="hostTargetCash" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-semibold">
+              <option value="2500">$2,500 (Quick)</option>
+              <option value="5000" selected>$5,000 (Standard)</option>
+              <option value="15000">$15,000 (Intense)</option>
+              <option value="50000">$50,000 (Marathon)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Starting Cash per Student</label>
+            <select id="hostStartCash" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-semibold">
+              <option value="0" selected>$0 (Start from scratch)</option>
+              <option value="50">$50 (Early boost)</option>
+              <option value="150">$150 (Instant shop access)</option>
+            </select>
+          </div>
+
+          <button id="btnCreateRoom" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-lg shadow-lg btn-push">
+            Open Live Lobby 🚀
+          </button>
+        </div>
+
+        <!-- Question Bank & CSV Manager -->
+        <div class="lg:col-span-2 glass rounded-2xl p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="font-bold text-lg text-emerald-300">2. Question Bank (<span id="questionCountBadge">0</span> items)</h3>
+              <p class="text-xs text-slate-400">CSV Format: <code class="text-slate-300">question,option1,option2,option3,option4,correct(1-4)</code></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <label class="cursor-pointer px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5">
+                📥 Import CSV
+                <input id="csvFileInput" type="file" accept=".csv,.txt" class="hidden" />
+              </label>
+              <button id="btnExportCSV" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700">
+                📤 Export CSV
+              </button>
+              <button id="btnResetDefaultBank" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-slate-700">
+                ↺ Reset A2-B1 Bank
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Add Manual Question -->
+          <details class="bg-slate-950/60 rounded-xl border border-slate-800 p-3">
+            <summary class="cursor-pointer text-xs font-bold text-emerald-400 uppercase tracking-wider">+ Add question manually</summary>
+            <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm">
+              <input id="newQText" type="text" placeholder="Question (e.g. She ___ to London yesterday)" class="md:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+              <input id="newQOpt1" type="text" placeholder="Option 1" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+              <input id="newQOpt2" type="text" placeholder="Option 2" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+              <input id="newQOpt3" type="text" placeholder="Option 3" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+              <input id="newQOpt4" type="text" placeholder="Option 4" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+              <div class="md:col-span-2 flex items-center justify-between gap-2">
+                <select id="newQCorrect" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-emerald-400 font-bold">
+                  <option value="0">Correct Answer: Option 1</option>
+                  <option value="1">Correct Answer: Option 2</option>
+                  <option value="2">Correct Answer: Option 3</option>
+                  <option value="3">Correct Answer: Option 4</option>
+                </select>
+                <button id="btnAddManualQ" class="px-4 py-2 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">Add to Bank</button>
+              </div>
+            </div>
+          </details>
+
+          <!-- Question List -->
+          <div id="hostQuestionList" class="max-h-96 overflow-y-auto space-y-2 pr-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 3: LIVE LOBBY & LEADERBOARD (TEACHER) ================= -->
+    <section id="viewHostLive" class="hidden flex-1 flex-col gap-5">
+      <!-- Top Room Banner -->
+      <div class="glass rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-emerald-400">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Student Join Code</span>
+          <div class="flex items-center gap-3">
+            <span id="liveRoomCodeDisplay" class="text-4xl md:text-5xl font-black tracking-widest text-emerald-400">------</span>
+            <button id="btnCopyCode" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-6">
+          <div class="text-center">
+            <span class="block text-xs uppercase text-slate-400 font-bold">Players</span>
+            <span id="livePlayerCount" class="text-3xl font-black text-white">0</span>
+          </div>
+          <div class="text-center">
+            <span id="liveTimerLabel" class="block text-xs uppercase text-slate-400 font-bold">Time</span>
+            <span id="liveTimerDisplay" class="text-3xl font-black text-amber-400">05:00</span>
+          </div>
+          <div id="hostControlButtons" class="flex gap-2">
+            <button id="btnStartMatch" class="px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-lg shadow-lg glow-emerald btn-push">
+              ▶ Start Game
+            </button>
+            <button id="btnEndMatch" class="hidden px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm btn-push">
+              End Now
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Area: Lobby / Leaderboard -->
+      <div class="grid lg:grid-cols-3 gap-5 flex-1">
+        <!-- Leaderboard / Connected Players -->
+        <div class="lg:col-span-2 glass rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <h3 id="boardTitle" class="text-xl font-extrabold text-white">Waiting for players in the Lobby...</h3>
+            <button id="btnDownloadResultsCSV" class="hidden px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">
+              📥 Download CSV Report
+            </button>
+          </div>
+
+          <div id="liveLeaderboardContainer" class="flex-1 space-y-2.5 overflow-y-auto">
+            <div class="text-center py-12 text-slate-500">
+              Ask your students to visit this page and enter the room code.
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-Time Activity Feed -->
+        <div class="glass rounded-2xl p-5 flex flex-col">
+          <h3 class="text-lg font-extrabold text-indigo-300 mb-3 flex items-center gap-2">
+            <span>⚡</span> Live Activity Feed
+          </h3>
+          <div id="liveEventFeed" class="flex-1 space-y-2 overflow-y-auto max-h-96 text-sm">
+            <div class="text-slate-500 text-xs italic">Streaks, upgrades, and sabotages will appear here...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 4: STUDENT GAMEPLAY ================= -->
+    <section id="viewStudentGame" class="hidden flex-1 flex-col max-w-2xl w-full mx-auto">
+      
+      <!-- State: Waiting for Teacher to Start -->
+      <div id="studentWaitingBox" class="flex-1 flex flex-col items-center justify-center text-center py-12">
+        <div class="text-6xl mb-4 animate-bounce" id="studentWaitingAvatar">🦊</div>
+        <h2 class="text-2xl font-black text-white mb-1">You're in, <span id="studentWaitingName" class="text-emerald-400"></span>!</h2>
+        <p class="text-slate-400 text-sm max-w-md">
+          Keep an eye on your teacher's screen. The game will begin as soon as the host starts the match.
+        </p>
+        <div class="mt-6 px-4 py-2 rounded-full bg-slate-800/80 border border-slate-700 text-xs text-slate-300">
+          Room: <strong id="studentWaitingRoom" class="text-emerald-400"></strong>
+        </div>
+      </div>
+
+      <!-- State: Actively Playing -->
+      <div id="studentActiveBox" class="hidden flex-1 flex-col gap-4">
+        
+        <!-- Student Top HUD -->
+        <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span id="hudAvatar" class="text-2xl bg-slate-800 w-10 h-10 rounded-xl flex items-center justify-center">🦊</span>
+            <div>
+              <div id="hudName" class="font-bold text-sm text-white leading-tight">Student</div>
+              <div class="flex items-center gap-2 text-xs text-slate-400">
+                <span>Streak: <strong id="hudStreak" class="text-amber-400">0🔥</strong></span>
+                <span id="hudShieldBadge" class="hidden px-1.5 py-0.2 bg-cyan-500/20 text-cyan-300 rounded font-bold">🛡️ Shield</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-right">
+            <div id="hudCash" class="text-2xl md:text-3xl font-black text-emerald-400">$0</div>
+            <div class="text-[11px] text-slate-400 font-semibold">
+              +<span id="hudPerQ">10</span>/correct • <span id="hudMult">x1</span>
+            </div>
+          </div>
+
+          <button id="btnToggleShop" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-lg btn-push">
+            🛒 Shop
+          </button>
+        </div>
+
+        <!-- Sabotage Banner -->
+        <div id="sabotageBanner" class="hidden rounded-xl bg-rose-600/90 border border-rose-400 p-3 text-center text-white font-bold text-sm shadow-lg">
+          ❄️ You've been frozen! Wait <span id="sabotageCountdown">8</span>s...
+        </div>
+
+        <!-- SUBVIEW A: QUESTION CARD -->
+        <div id="studentQuestionArea" class="flex-1 flex flex-col justify-between glass rounded-2xl p-5 relative overflow-hidden">
+          <!-- Freeze Overlay -->
+          <div id="freezeOverlay" class="hidden absolute inset-0 bg-cyan-950/85 backdrop-blur-sm z-20 flex flex-col items-center justify-center text-center p-6">
+            <div class="text-5xl mb-2">🧊</div>
+            <h3 class="text-2xl font-black text-cyan-300">Screen Frozen!</h3>
+            <p id="freezeFromText" class="text-sm text-cyan-100 mt-1">A rival used a sabotage against you.</p>
+            <div id="freezeTimerBig" class="text-4xl font-black text-white mt-3">8s</div>
+          </div>
+
+          <!-- Instant Feedback Overlay -->
+          <div id="answerFeedbackOverlay" class="hidden absolute inset-0 z-10 flex flex-col items-center justify-center text-center p-6">
+            <div id="feedbackIcon" class="text-5xl mb-2">✅</div>
+            <h3 id="feedbackTitle" class="text-2xl font-black">+$10</h3>
+            <p id="feedbackSub" class="text-sm mt-1 opacity-90"></p>
+          </div>
+
+          <div class="my-auto py-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Select the correct answer</span>
+            <h2 id="studentQuestionText" class="text-xl md:text-2xl font-extrabold text-white mt-2 leading-snug">
+              Loading question...
+            </h2>
+          </div>
+
+          <div id="studentOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+            <!-- Option buttons by JS -->
+          </div>
+        </div>
+
+        <!-- SUBVIEW B: UPGRADES & SABOTAGES SHOP -->
+        <div id="studentShopArea" class="hidden flex-1 flex-col gap-4 glass rounded-2xl p-5 overflow-y-auto">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="text-xl font-black text-amber-400">🛒 Strategy Shop</h3>
+              <p class="text-xs text-slate-400">Invest your cash to multiply earnings or slow down rivals.</p>
+            </div>
+            <button id="btnCloseShop" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">
+              Back to Questions →
+            </button>
+          </div>
+
+          <!-- Personal Upgrades -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Performance Upgrades</h4>
+            <div class="grid sm:grid-cols-3 gap-2.5">
+              <button id="buyUpgradeCash" class="p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-emerald-400 text-left flex flex-col justify-between">
+                <div>
+                  <div class="text-lg">💵</div>
+                  <div class="font-bold text-sm text-white">Cash Per Question</div>
+                  <div id="lblCashLevel" class="text-xs text-slate-400">Level 1 ($10)</div>
+                </div>
+                <div id="costCashUpgrade" class="mt-2 text-xs font-black text-emerald-400">$50</div>
+              </button>
+
+              <button id="buyUpgradeMult" class="p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-emerald-400 text-left flex flex-col justify-between">
+                <div>
+                  <div class="text-lg">🔥</div>
+                  <div class="font-bold text-sm text-white">Streak Bonus</div>
+                  <div id="lblMultLevel" class="text-xs text-slate-400">Level 1 (x1.0)</div>
+                </div>
+                <div id="costMultUpgrade" class="mt-2 text-xs font-black text-emerald-400">$75</div>
+              </button>
+
+              <button id="buyShield" class="p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-cyan-400 text-left flex flex-col justify-between">
+                <div>
+                  <div class="text-lg">🛡️</div>
+                  <div class="font-bold text-sm text-white">Protective Shield</div>
+                  <div class="text-xs text-slate-400">Blocks 1 sabotage</div>
+                </div>
+                <div id="costShield" class="mt-2 text-xs font-black text-cyan-400">$150</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Sabotages -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-rose-400 mb-2">Live Sabotages</h4>
+            <div class="mb-2">
+              <label class="text-xs text-slate-400 block mb-1">Select target player:</label>
+              <select id="sabotageTargetSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-semibold">
+                <option value="">-- Choose a rival --</option>
+              </select>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-2.5">
+              <button data-sabotage="freeze" data-cost="200" class="btn-sabotage p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-rose-400 text-left">
+                <div class="text-lg">❄️</div>
+                <div class="font-bold text-sm text-white">Freeze (8s)</div>
+                <div class="text-xs text-slate-400">Locks their screen</div>
+                <div class="mt-2 text-xs font-black text-rose-400">$200</div>
+              </button>
+
+              <button data-sabotage="blur" data-cost="250" class="btn-sabotage p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-rose-400 text-left">
+                <div class="text-lg">🌫️</div>
+                <div class="font-bold text-sm text-white">Fog Blur (10s)</div>
+                <div class="text-xs text-slate-400">Blurs their view</div>
+                <div class="mt-2 text-xs font-black text-rose-400">$250</div>
+              </button>
+
+              <button data-sabotage="steal" data-cost="350" class="btn-sabotage p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-rose-400 text-left">
+                <div class="text-lg">🦝</div>
+                <div class="font-bold text-sm text-white">Cash Heist (15%)</div>
+                <div class="text-xs text-slate-400">Steals 15% of their cash</div>
+                <div class="mt-2 text-xs font-black text-rose-400">$350</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- State: Game Over (Student Summary) -->
+      <div id="studentFinishedBox" class="hidden flex-1 flex-col items-center justify-center text-center py-10 glass rounded-2xl p-6">
+        <div class="text-6xl mb-3">🏆</div>
+        <h2 class="text-3xl font-black text-white">Game Over!</h2>
+        <p class="text-slate-400 text-sm mt-1">Your final result in this session:</p>
+        
+        <div class="my-6 px-8 py-4 rounded-2xl bg-slate-950/80 border border-emerald-500/30">
+          <div class="text-xs uppercase text-slate-400 font-bold">Total Cash Earned</div>
+          <div id="finalStudentCash" class="text-4xl font-black text-emerald-400">$0</div>
+          <div id="finalStudentStats" class="text-xs text-slate-300 mt-1">0 correct • 0 incorrect</div>
+        </div>
+
+        <button onclick="location.reload()" class="px-6 py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">
+          Play Again
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- MAIN SCRIPT WITH MODULAR FIREBASE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot,
+      collection, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. TEACHER PASSWORD & FIREBASE CONFIGURATION
+    // =========================================================================
+    const TEACHER_PASSWORD = "TEACHER2026"; // <-- Change this password anytime
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAhUsKbMq4B42H5eZJuJtaiGyUTGs_1u5E",
+      authDomain: "lexichash-live.firebaseapp.com",
+      databaseURL: "https://lexichash-live-default-rtdb.firebaseio.com",
+      projectId: "lexichash-live",
+      storageBucket: "lexichash-live.firebasestorage.app",
+      messagingSenderId: "710952811806",
+      appId: "1:710952811806:web:70880d16763119d4f69d0f"
+    };
+
+    const isFirebaseConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_");
+    let db = null;
+
+    const badge = document.getElementById("connectionBadge");
+    if (isFirebaseConfigured) {
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        badge.textContent = "🟢 Live Server Ready";
+        badge.className = "ml-2 text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold";
+      } catch (err) {
+        console.error("Firebase initialization error:", err);
+        badge.textContent = "🔴 Connection Error";
+      }
+    } else {
+      badge.textContent = "🟡 Local Mode";
+      badge.className = "ml-2 text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold";
+    }
+
+    // =========================================================================
+    // 2. TEACHER AUTHENTICATION
+    // =========================================================================
+    const authModal = document.getElementById("teacherAuthModal");
+    const authCard = document.getElementById("teacherAuthCard");
+    const passInput = document.getElementById("teacherPassInput");
+    const authError = document.getElementById("teacherAuthError");
+
+    function openTeacherPanel() {
+      renderHostQuestions();
+      showView("viewHostSetup");
+    }
+
+    document.getElementById("btnOpenHostSetup").onclick = () => {
+      if (sessionStorage.getItem("lexicash_teacher_unlocked") === "true") {
+        openTeacherPanel();
+        return;
+      }
+      authError.classList.add("hidden");
+      passInput.value = "";
+      authModal.classList.remove("hidden");
+      setTimeout(() => passInput.focus(), 50);
+    };
+
+    document.getElementById("btnCloseAuthModal").onclick = () => {
+      authModal.classList.add("hidden");
+    };
+
+    function validateTeacherPassword() {
+      if (passInput.value === TEACHER_PASSWORD) {
+        sessionStorage.setItem("lexicash_teacher_unlocked", "true");
+        authModal.classList.add("hidden");
+        openTeacherPanel();
+      } else {
+        authError.classList.remove("hidden");
+        authCard.classList.remove("animate-shake");
+        void authCard.offsetWidth;
+        authCard.classList.add("animate-shake");
+        passInput.select();
+      }
+    }
+
+    document.getElementById("btnSubmitTeacherPass").onclick = validateTeacherPassword;
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") validateTeacherPassword();
+      if (e.key === "Escape") authModal.classList.add("hidden");
+    });
+
+    // =========================================================================
+    // 3. PRELOADED ENGLISH QUESTION BANK (VOCABULARY & GRAMMAR A2 - B1)
+    // =========================================================================
+    const DEFAULT_QUESTIONS = [
+      { q: "She ___ to London three times since 2022.", options: ["has been", "was", "have been", "is going"], answer: 0 },
+      { q: "If it ___ tomorrow, we will cancel the picnic.", options: ["rains", "will rain", "rained", "is raining"], answer: 0 },
+      { q: "Which word is a synonym for 'reliable'?", options: ["Trustworthy", "Careless", "Temporary", "Shallow"], answer: 0 },
+      { q: "I'm looking forward to ___ from you soon.", options: ["hearing", "hear", "heard", "be hear"], answer: 0 },
+      { q: "They were watching TV when the lights ___ out.", options: ["went", "were going", "have gone", "go"], answer: 0 },
+      { q: "This is ___ movie I have ever seen!", options: ["the most exciting", "more exciting", "the excitingest", "most excited"], answer: 0 },
+      { q: "You ___ wear a seatbelt when driving; it's the law.", options: ["must", "might", "could", "would"], answer: 0 },
+      { q: "What does the phrasal verb 'give up' mean?", options: ["Stop trying / quit", "Distribute", "Wake up early", "Return something"], answer: 0 },
+      { q: "There isn't ___ milk left in the fridge.", options: ["any", "some", "many", "a few"], answer: 0 },
+      { q: "The email ___ by the manager yesterday morning.", options: ["was sent", "sent", "is sending", "has sent"], answer: 0 },
+      { q: "I have lived in Aguascalientes ___ five years.", options: ["for", "since", "during", "ago"], answer: 0 },
+      { q: "Choose the correct adjective: 'The lecture was really ___.'", options: ["boring", "bored", "bore", "boringly"], answer: 0 },
+      { q: "We need to ___ a decision before Friday.", options: ["make", "do", "take", "get"], answer: 0 },
+      { q: "He asked me where ___.", options: ["I lived", "did I live", "do I live", "live I"], answer: 0 },
+      { q: "If I ___ rich, I would travel around the world.", options: ["were", "am", "will be", "have been"], answer: 0 },
+      { q: "What is the opposite of 'generous'?", options: ["Stingy / mean", "Polite", "Brave", "Wealthy"], answer: 0 },
+      { q: "Could you please ___ me a favor?", options: ["do", "make", "give", "lend"], answer: 0 },
+      { q: "By the time we arrived at the station, the train ___.", options: ["had left", "left", "has left", "was leaving"], answer: 0 },
+      { q: "She speaks English much ___ than she did last year.", options: ["more fluently", "fluenter", "most fluently", "fluent"], answer: 0 },
+      { q: "A person who fixes water pipes is a ___.", options: ["plumber", "carpenter", "accountant", "surgeon"], answer: 0 }
+    ];
+
+    let questionBank = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+
+    // =========================================================================
+    // 4. SYNTHESIZED SOUND EFFECTS (WEB AUDIO API)
+    // =========================================================================
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(type) {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+      if (type === "correct") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.08);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === "wrong") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.linearRampToValueAtTime(120, now + 0.25);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      } else if (type === "buy") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(784, now);
+        osc.frequency.setValueAtTime(1046.5, now + 0.07);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      }
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & UI UTILITIES
+    // =========================================================================
+    window.showView = function(viewId) {
+      ["viewHome", "viewHostSetup", "viewHostLive", "viewStudentGame"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+        document.getElementById(id).classList.remove("flex");
+      });
+      const el = document.getElementById(viewId);
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    };
+
+    const AVATARS = ["🦊", "🚀", "🐼", "⚡", "🦁", "👾", "🐸", "🦄", "🐙", "🦉", "🦖", "🔥"];
+    let selectedAvatar = AVATARS[0];
+    const avatarPicker = document.getElementById("avatarPicker");
+    AVATARS.forEach((av, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = av;
+      btn.className = `text-xl py-1.5 rounded-lg border ${idx === 0 ? "bg-emerald-500/20 border-emerald-400" : "bg-slate-900 border-slate-800"} hover:border-emerald-400`;
+      btn.onclick = () => {
+        selectedAvatar = av;
+        Array.from(avatarPicker.children).forEach(c => c.className = "text-xl py-1.5 rounded-lg border bg-slate-900 border-slate-800 hover:border-emerald-400");
+        btn.className = "text-xl py-1.5 rounded-lg border bg-emerald-500/20 border-emerald-400";
+      };
+      avatarPicker.appendChild(btn);
+    });
+
+    // =========================================================================
+    // 6. QUESTION BANK & CSV MANAGEMENT (TEACHER)
+    // =========================================================================
+    function renderHostQuestions() {
+      document.getElementById("questionCountBadge").textContent = questionBank.length;
+      const list = document.getElementById("hostQuestionList");
+      list.innerHTML = "";
+      questionBank.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex items-start justify-between gap-3 text-sm";
+        div.innerHTML = `
+          <div>
+            <div class="font-bold text-white"><span class="text-slate-500 mr-1">#${index + 1}</span> ${escapeHTML(item.q)}</div>
+            <div class="flex flex-wrap gap-1.5 mt-1.5">
+              ${item.options.map((opt, oIdx) => `
+                <span class="text-xs px-2 py-0.5 rounded ${oIdx === item.answer ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold" : "bg-slate-900 text-slate-400"}">
+                  ${escapeHTML(opt)}
+                </span>
+              `).join("")}
+            </div>
+          </div>
+          <button data-del="${index}" class="text-slate-500 hover:text-rose-400 font-bold px-2 py-1 text-xs">✕</button>
+        `;
+        div.querySelector("button").onclick = () => {
+          if (questionBank.length <= 2) return alert("There must be at least 2 questions.");
+          questionBank.splice(index, 1);
+          renderHostQuestions();
+        };
+        list.appendChild(div);
+      });
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    document.getElementById("btnExportCSV").onclick = () => {
+      const header = "question,option1,option2,option3,option4,correct\n";
+      const rows = questionBank.map(q => {
+        const cols = [q.q, q.options[0], q.options[1], q.options[2], q.options[3], q.answer + 1];
+        return cols.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",");
+      }).join("\n");
+
+      const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "lexicash_question_bank.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("csvFileInput").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const text = evt.target.result;
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const parsed = [];
+
+        lines.forEach((line, idx) => {
+          const delimiter = line.includes(";") && !line.includes(",") ? ";" : ",";
+          const cols = parseCSVLine(line, delimiter);
+          if (cols.length < 6) return;
+          const firstCol = cols[0].toLowerCase();
+          if (idx === 0 && (firstCol.includes("question") || firstCol.includes("pregunta"))) return;
+
+          const correctNum = parseInt(cols[5], 10);
+          const ansIdx = (correctNum >= 1 && correctNum <= 4) ? correctNum - 1 : 0;
+          parsed.push({
+            q: cols[0],
+            options: [cols[1], cols[2], cols[3], cols[4]],
+            answer: ansIdx
+          });
+        });
+
+        if (parsed.length > 0) {
+          questionBank = parsed;
+          renderHostQuestions();
+          alert(`Successfully imported ${parsed.length} questions!`);
+        } else {
+          alert("No valid rows found. Please include 6 columns: question, opt1, opt2, opt3, opt4, correct (1-4).");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file, "UTF-8");
+    };
+
+    function parseCSVLine(line, delimiter) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+        if (char === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (char === delimiter && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += char;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    document.getElementById("btnResetDefaultBank").onclick = () => {
+      questionBank = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      renderHostQuestions();
+    };
+
+    document.getElementById("btnAddManualQ").onclick = () => {
+      const q = document.getElementById("newQText").value.trim();
+      const o1 = document.getElementById("newQOpt1").value.trim();
+      const o2 = document.getElementById("newQOpt2").value.trim();
+      const o3 = document.getElementById("newQOpt3").value.trim();
+      const o4 = document.getElementById("newQOpt4").value.trim();
+      const ans = parseInt(document.getElementById("newQCorrect").value, 10);
+
+      if (!q || !o1 || !o2 || !o3 || !o4) return alert("Please fill in the question and all 4 options.");
+      questionBank.unshift({ q, options: [o1, o2, o3, o4], answer: ans });
+      ["newQText", "newQOpt1", "newQOpt2", "newQOpt3", "newQOpt4"].forEach(id => document.getElementById(id).value = "");
+      renderHostQuestions();
+    };
+
+    document.getElementById("hostGameMode").onchange = (e) => {
+      const isTime = e.target.value === "time";
+      document.getElementById("hostDurationBox").classList.toggle("hidden", !isTime);
+      document.getElementById("hostTargetBox").classList.toggle("hidden", isTime);
+    };
+
+    // =========================================================================
+    // 7. LIVE TEACHER HOST LOGIC (FIRESTORE)
+    // =========================================================================
+    let hostState = {
+      roomCode: null,
+      mode: "time",
+      duration: 300,
+      targetCash: 5000,
+      players: [],
+      timerInterval: null,
+      unsubRoom: null,
+      unsubPlayers: null,
+      lastEventSig: ""
+    };
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    document.getElementById("btnCreateRoom").onclick = async () => {
+      if (!isFirebaseConfigured) {
+        return alert("Firebase is not configured.");
+      }
+      const code = generateRoomCode();
+      const mode = document.getElementById("hostGameMode").value;
+      const duration = parseInt(document.getElementById("hostDuration").value, 10);
+      const targetCash = parseInt(document.getElementById("hostTargetCash").value, 10);
+      const startCash = parseInt(document.getElementById("hostStartCash").value, 10);
+
+      hostState.roomCode = code;
+      hostState.mode = mode;
+      hostState.duration = duration;
+      hostState.targetCash = targetCash;
+
+      const roomRef = doc(db, "gimkit_rooms", code);
+      await setDoc(roomRef, {
+        status: "waiting",
+        mode,
+        durationSeconds: duration,
+        targetCash,
+        startCash,
+        questions: questionBank,
+        lastEvent: "Room created. Waiting for players...",
+        createdAt: serverTimestamp()
+      });
+
+      document.getElementById("liveRoomCodeDisplay").textContent = code;
+      document.getElementById("liveTimerLabel").textContent = mode === "time" ? "Time" : "Goal";
+      document.getElementById("liveTimerDisplay").textContent = mode === "time" ? formatTime(duration) : `$${targetCash.toLocaleString()}`;
+
+      showView("viewHostLive");
+      listenHostRoom(code);
+    };
+
+    document.getElementById("btnCopyCode").onclick = () => {
+      navigator.clipboard.writeText(hostState.roomCode);
+      const btn = document.getElementById("btnCopyCode");
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = "Copy", 1500);
+    };
+
+    function listenHostRoom(code) {
+      const roomRef = doc(db, "gimkit_rooms", code);
+      const playersCol = collection(db, "gimkit_rooms", code, "players");
+
+      hostState.unsubRoom = onSnapshot(roomRef, (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (data.lastEvent && data.lastEvent !== hostState.lastEventSig) {
+          hostState.lastEventSig = data.lastEvent;
+          addFeedItem(data.lastEvent);
+        }
+      });
+
+      hostState.unsubPlayers = onSnapshot(playersCol, (snapshot) => {
+        const list = [];
+        snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.cash || 0) - (a.cash || 0));
+        hostState.players = list;
+
+        document.getElementById("livePlayerCount").textContent = list.length;
+        renderHostLeaderboard(list);
+
+        if (hostState.mode === "target" && list.length > 0 && list[0].cash >= hostState.targetCash) {
+          endHostMatch();
+        }
+      });
+    }
+
+    function renderHostLeaderboard(players) {
+      const container = document.getElementById("liveLeaderboardContainer");
+      if (players.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 text-slate-500">Share room code <strong class="text-emerald-400">${hostState.roomCode}</strong> with your students.</div>`;
+        return;
+      }
+
+      const maxCash = Math.max(...players.map(p => p.cash || 0), 100);
+      container.innerHTML = players.map((p, idx) => {
+        const pct = Math.min(100, Math.max(4, Math.round(((p.cash || 0) / maxCash) * 100)));
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+        const acc = (p.correctCount + p.wrongCount) > 0
+          ? Math.round((p.correctCount / (p.correctCount + p.wrongCount)) * 100)
+          : 100;
+
+        return `
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 relative overflow-hidden">
+            <div class="absolute inset-y-0 left-0 bg-emerald-500/15 transition-all duration-500" style="width: ${pct}%"></div>
+            <div class="relative flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="font-black text-base w-7 text-center">${medal}</span>
+                <span class="text-2xl">${p.avatar || "🎮"}</span>
+                <div>
+                  <div class="font-bold text-white flex items-center gap-1.5">
+                    ${escapeHTML(p.name)}
+                    ${p.hasShield ? '<span title="Shield active" class="text-xs">🛡️</span>' : ''}
+                  </div>
+                  <div class="text-xs text-slate-400">${p.correctCount || 0} correct • ${acc}% accuracy</div>
+                </div>
+              </div>
+              <div class="text-xl md:text-2xl font-black text-emerald-400">
+                $${(p.cash || 0).toLocaleString()}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addFeedItem(text) {
+      const feed = document.getElementById("liveEventFeed");
+      if (feed.firstElementChild?.classList.contains("italic")) feed.innerHTML = "";
+      const div = document.createElement("div");
+      div.className = "p-2.5 rounded-lg bg-slate-950/70 border border-slate-800 text-slate-200 text-xs";
+      div.textContent = text;
+      feed.prepend(div);
+    }
+
+    document.getElementById("btnStartMatch").onclick = async () => {
+      if (hostState.players.length === 0) {
+        if (!confirm("No students have joined yet. Start anyway?")) return;
+      }
+      const roomRef = doc(db, "gimkit_rooms", hostState.roomCode);
+      await updateDoc(roomRef, {
+        status: "playing",
+        startedAt: serverTimestamp(),
+        lastEvent: "🚀 The match has started!"
+      });
+
+      document.getElementById("btnStartMatch").classList.add("hidden");
+      document.getElementById("btnEndMatch").classList.remove("hidden");
+      document.getElementById("boardTitle").textContent = "Live Leaderboard";
+
+      if (hostState.mode === "time") {
+        let remaining = hostState.duration;
+        hostState.timerInterval = setInterval(() => {
+          remaining--;
+          document.getElementById("liveTimerDisplay").textContent = formatTime(remaining);
+          if (remaining <= 0) endHostMatch();
+        }, 1000);
+      }
+    };
+
+    async function endHostMatch() {
+      if (hostState.timerInterval) clearInterval(hostState.timerInterval);
+      const roomRef = doc(db, "gimkit_rooms", hostState.roomCode);
+      await updateDoc(roomRef, {
+        status: "finished",
+        lastEvent: "🏁 Match finished!"
+      });
+      document.getElementById("btnEndMatch").classList.add("hidden");
+      document.getElementById("btnDownloadResultsCSV").classList.remove("hidden");
+      document.getElementById("boardTitle").textContent = "🏆 Final Class Podium";
+    }
+
+    document.getElementById("btnEndMatch").onclick = endHostMatch;
+
+    document.getElementById("btnDownloadResultsCSV").onclick = () => {
+      const header = "Rank,Name,Final_Cash,Correct_Answers,Incorrect_Answers,Accuracy_Percentage\n";
+      const rows = hostState.players.map((p, idx) => {
+        const total = (p.correctCount || 0) + (p.wrongCount || 0);
+        const acc = total > 0 ? Math.round(((p.correctCount || 0) / total) * 100) : 0;
+        return `${idx + 1},"${p.name}",${p.cash || 0},${p.correctCount || 0},${p.wrongCount || 0},${acc}%`;
+      }).join("\n");
+
+      const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lexicash_results_${hostState.roomCode}.csv`;
+      a.click();
+    };
+
+    function formatTime(sec) {
+      const m = Math.floor(Math.max(0, sec) / 60).toString().padStart(2, "0");
+      const s = (Math.max(0, sec) % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    // =========================================================================
+    // 8. STUDENT GAMEPLAY, SHOP & SABOTAGES
+    // =========================================================================
+    const CASH_LEVELS = [10, 25, 60, 150, 400];
+    const CASH_COSTS  = [50, 180, 500, 1500, null];
+    const MULT_LEVELS = [1.0, 1.5, 2.0, 3.0, 5.0];
+    const MULT_COSTS  = [75, 220, 650, 1800, null];
+
+    let player = {
+      isDemo: false,
+      roomCode: "",
+      id: "",
+      name: "",
+      avatar: "🦊",
+      cash: 0,
+      streak: 0,
+      correctCount: 0,
+      wrongCount: 0,
+      cashLvl: 0,
+      multLvl: 0,
+      hasShield: false,
+      questions: [],
+      qOrder: [],
+      qPointer: 0,
+      rivals: [],
+      lastSabotageId: null
+    };
+
+    document.getElementById("btnJoinGame").onclick = async () => {
+      const code = document.getElementById("joinRoomCode").value.trim().toUpperCase();
+      const name = document.getElementById("joinPlayerName").value.trim();
+
+      if (!code || !name) return alert("Please enter both the room code and your name.");
+      if (!isFirebaseConfigured) {
+        return alert("Firebase is not configured yet.");
+      }
+
+      const roomRef = doc(db, "gimkit_rooms", code);
+      const roomSnap = await getDoc(roomRef);
+      if (!roomSnap.exists()) return alert("No room found with that code.");
+
+      const roomData = roomSnap.data();
+      if (roomData.status === "finished") return alert("This match has already ended.");
+
+      const playerId = "p_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      player = {
+        ...player,
+        isDemo: false,
+        roomCode: code,
+        id: playerId,
+        name,
+        avatar: selectedAvatar,
+        cash: roomData.startCash || 0,
+        questions: roomData.questions || DEFAULT_QUESTIONS
+      };
+
+      const playerRef = doc(db, "gimkit_rooms", code, "players", playerId);
+      await setDoc(playerRef, {
+        name: player.name,
+        avatar: player.avatar,
+        cash: player.cash,
+        correctCount: 0,
+        wrongCount: 0,
+        hasShield: false,
+        sabotage: null
+      });
+
+      await updateDoc(roomRef, {
+        lastEvent: `${player.avatar} ${player.name} joined the room.`
+      });
+
+      setupStudentUI();
+      listenStudentRealtime(code, playerId);
+    };
+
+    document.getElementById("btnStartSoloDemo").onclick = () => {
+      player = {
+        ...player,
+        isDemo: true,
+        roomCode: "DEMO",
+        id: "demo_user",
+        name: document.getElementById("joinPlayerName").value.trim() || "Demo Player",
+        avatar: selectedAvatar,
+        cash: 100,
+        questions: DEFAULT_QUESTIONS,
+        rivals: [
+          { id: "bot1", name: "Bot Sophia", avatar: "🐼", cash: 320, hasShield: false },
+          { id: "bot2", name: "Bot Liam", avatar: "🚀", cash: 480, hasShield: true }
+        ]
+      };
+      setupStudentUI();
+      startStudentGameplay();
+    };
+
+    function setupStudentUI() {
+      document.getElementById("studentWaitingAvatar").textContent = player.avatar;
+      document.getElementById("studentWaitingName").textContent = player.name;
+      document.getElementById("studentWaitingRoom").textContent = player.roomCode;
+      document.getElementById("hudAvatar").textContent = player.avatar;
+      document.getElementById("hudName").textContent = player.name;
+
+      showView("viewStudentGame");
+      document.getElementById("studentWaitingBox").classList.remove("hidden");
+      document.getElementById("studentActiveBox").classList.add("hidden");
+      document.getElementById("studentFinishedBox").classList.add("hidden");
+    }
+
+    function listenStudentRealtime(code, playerId) {
+      const roomRef = doc(db, "gimkit_rooms", code);
+      onSnapshot(roomRef, (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (data.status === "playing") {
+          if (document.getElementById("studentActiveBox").classList.contains("hidden")) {
+            startStudentGameplay();
+          }
+        } else if (data.status === "finished") {
+          finishStudentGame();
+        }
+      });
+
+      const myRef = doc(db, "gimkit_rooms", code, "players", playerId);
+      onSnapshot(myRef, (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (typeof data.cash === "number" && data.cash !== player.cash) {
+          player.cash = data.cash;
+          updateStudentHUD();
+        }
+        if (data.sabotage && data.sabotage.id !== player.lastSabotageId) {
+          player.lastSabotageId = data.sabotage.id;
+          triggerSabotageEffect(data.sabotage);
+        }
+      });
+
+      const playersCol = collection(db, "gimkit_rooms", code, "players");
+      onSnapshot(playersCol, (snapshot) => {
+        const rivals = [];
+        snapshot.forEach(d => {
+          if (d.id !== playerId) rivals.push({ id: d.id, ...d.data() });
+        });
+        player.rivals = rivals;
+        renderRivalsDropdown();
+      });
+    }
+
+    function startStudentGameplay() {
+      document.getElementById("studentWaitingBox").classList.add("hidden");
+      document.getElementById("studentActiveBox").classList.remove("hidden");
+      document.getElementById("studentActiveBox").classList.add("flex");
+
+      shuffleQuestionOrder();
+      updateStudentHUD();
+      renderNextQuestion();
+      if (player.isDemo) renderRivalsDropdown();
+    }
+
+    function finishStudentGame() {
+      document.getElementById("studentWaitingBox").classList.add("hidden");
+      document.getElementById("studentActiveBox").classList.add("hidden");
+      document.getElementById("studentFinishedBox").classList.remove("hidden");
+      document.getElementById("studentFinishedBox").classList.add("flex");
+
+      document.getElementById("finalStudentCash").textContent = `$${player.cash.toLocaleString()}`;
+      document.getElementById("finalStudentStats").textContent = `${player.correctCount} correct • ${player.wrongCount} incorrect`;
+    }
+
+    function shuffleQuestionOrder() {
+      player.qOrder = player.questions.map((_, i) => i).sort(() => Math.random() - 0.5);
+      player.qPointer = 0;
+    }
+
+    function renderNextQuestion() {
+      if (player.qPointer >= player.qOrder.length) shuffleQuestionOrder();
+      const qObj = player.questions[player.qOrder[player.qPointer++]];
+
+      document.getElementById("studentQuestionText").textContent = qObj.q;
+
+      const mapped = qObj.options.map((text, idx) => ({ text, isCorrect: idx === qObj.answer }));
+      mapped.sort(() => Math.random() - 0.5);
+
+      const grid = document.getElementById("studentOptionsGrid");
+      const colors = [
+        "bg-indigo-600 hover:bg-indigo-500 border-indigo-400/40",
+        "bg-emerald-600 hover:bg-emerald-500 border-emerald-400/40",
+        "bg-amber-600 hover:bg-amber-500 border-amber-400/40",
+        "bg-rose-600 hover:bg-rose-500 border-rose-400/40"
+      ];
+
+      grid.innerHTML = "";
+      mapped.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = `p-4 rounded-xl border text-white font-bold text-base md:text-lg shadow-md btn-push text-center ${colors[i % 4]}`;
+        btn.textContent = opt.text;
+        btn.onclick = () => handleStudentAnswer(opt.isCorrect, mapped.find(m => m.isCorrect).text);
+        grid.appendChild(btn);
+      });
+    }
+
+    async function handleStudentAnswer(isCorrect, correctText) {
+      const overlay = document.getElementById("answerFeedbackOverlay");
+      const icon = document.getElementById("feedbackIcon");
+      const title = document.getElementById("feedbackTitle");
+      const sub = document.getElementById("feedbackSub");
+
+      if (isCorrect) {
+        playTone("correct");
+        player.streak++;
+        player.correctCount++;
+
+        const base = CASH_LEVELS[player.cashLvl];
+        const mult = player.streak >= 3 ? MULT_LEVELS[player.multLvl] : 1;
+        const earned = Math.round(base * mult);
+        player.cash += earned;
+
+        overlay.className = "absolute inset-0 z-10 flex flex-col items-center justify-center text-center p-6 bg-emerald-950/90";
+        icon.textContent = "💵";
+        title.textContent = `+$${earned}`;
+        title.className = "text-3xl font-black text-emerald-400";
+        sub.textContent = player.streak >= 3 ? `${player.streak}-answer streak! (x${mult})` : "Correct!";
+
+        if (player.streak === 5 && !player.isDemo) {
+          pushRoomEvent(`🔥 ${player.name} is on a 5-answer streak!`);
+        }
+      } else {
+        playTone("wrong");
+        player.streak = 0;
+        player.wrongCount++;
+        const penalty = Math.min(player.cash, Math.round(CASH_LEVELS[player.cashLvl] * 0.5));
+        player.cash = Math.max(0, player.cash - penalty);
+
+        overlay.className = "absolute inset-0 z-10 flex flex-col items-center justify-center text-center p-6 bg-rose-950/95 animate-shake";
+        icon.textContent = "❌";
+        title.textContent = penalty > 0 ? `-$${penalty}` : "Incorrect";
+        title.className = "text-3xl font-black text-rose-400";
+        sub.textContent = `Correct answer: ${correctText}`;
+      }
+
+      updateStudentHUD();
+      syncPlayerToFirestore();
+
+      overlay.classList.remove("hidden");
+      setTimeout(() => {
+        overlay.classList.add("hidden");
+        renderNextQuestion();
+      }, isCorrect ? 650 : 1400);
+    }
+
+    function updateStudentHUD() {
+      document.getElementById("hudCash").textContent = `$${player.cash.toLocaleString()}`;
+      document.getElementById("hudStreak").textContent = `${player.streak}🔥`;
+      document.getElementById("hudPerQ").textContent = CASH_LEVELS[player.cashLvl];
+      document.getElementById("hudMult").textContent = `x${MULT_LEVELS[player.multLvl]}`;
+      document.getElementById("hudShieldBadge").classList.toggle("hidden", !player.hasShield);
+
+      document.getElementById("lblCashLevel").textContent = `Level ${player.cashLvl + 1} ($${CASH_LEVELS[player.cashLvl]})`;
+      document.getElementById("costCashUpgrade").textContent = CASH_COSTS[player.cashLvl] ? `$${CASH_COSTS[player.cashLvl]}` : "MAX";
+
+      document.getElementById("lblMultLevel").textContent = `Level ${player.multLvl + 1} (x${MULT_LEVELS[player.multLvl]})`;
+      document.getElementById("costMultUpgrade").textContent = MULT_COSTS[player.multLvl] ? `$${MULT_COSTS[player.multLvl]}` : "MAX";
+
+      document.getElementById("costShield").textContent = player.hasShield ? "ACTIVE" : "$150";
+    }
+
+    async function syncPlayerToFirestore() {
+      if (player.isDemo || !isFirebaseConfigured) return;
+      const myRef = doc(db, "gimkit_rooms", player.roomCode, "players", player.id);
+      await updateDoc(myRef, {
+        cash: player.cash,
+        correctCount: player.correctCount,
+        wrongCount: player.wrongCount,
+        hasShield: player.hasShield
+      });
+    }
+
+    async function pushRoomEvent(text) {
+      if (player.isDemo || !isFirebaseConfigured) return;
+      const roomRef = doc(db, "gimkit_rooms", player.roomCode);
+      await updateDoc(roomRef, { lastEvent: text });
+    }
+
+    // =========================================================================
+    // 9. STUDENT UPGRADES & SABOTAGES SHOP
+    // =========================================================================
+    document.getElementById("btnToggleShop").onclick = () => {
+      document.getElementById("studentQuestionArea").classList.add("hidden");
+      document.getElementById("studentShopArea").classList.remove("hidden");
+      document.getElementById("studentShopArea").classList.add("flex");
+      updateStudentHUD();
+    };
+
+    document.getElementById("btnCloseShop").onclick = () => {
+      document.getElementById("studentShopArea").classList.add("hidden");
+      document.getElementById("studentShopArea").classList.remove("flex");
+      document.getElementById("studentQuestionArea").classList.remove("hidden");
+    };
+
+    document.getElementById("buyUpgradeCash").onclick = () => {
+      const cost = CASH_COSTS[player.cashLvl];
+      if (!cost) return alert("You have already reached the max cash level.");
+      if (player.cash < cost) return alert("Not enough cash!");
+      player.cash -= cost;
+      player.cashLvl++;
+      playTone("buy");
+      updateStudentHUD();
+      syncPlayerToFirestore();
+    };
+
+    document.getElementById("buyUpgradeMult").onclick = () => {
+      const cost = MULT_COSTS[player.multLvl];
+      if (!cost) return alert("You have already reached the max streak multiplier.");
+      if (player.cash < cost) return alert("Not enough cash!");
+      player.cash -= cost;
+      player.multLvl++;
+      playTone("buy");
+      updateStudentHUD();
+      syncPlayerToFirestore();
+    };
+
+    document.getElementById("buyShield").onclick = () => {
+      if (player.hasShield) return alert("You already have an active shield.");
+      if (player.cash < 150) return alert("You need $150 to buy a shield.");
+      player.cash -= 150;
+      player.hasShield = true;
+      playTone("buy");
+      updateStudentHUD();
+      syncPlayerToFirestore();
+    };
+
+    function renderRivalsDropdown() {
+      const select = document.getElementById("sabotageTargetSelect");
+      const currentVal = select.value;
+      select.innerHTML = `<option value="">-- Choose a rival --</option>` +
+        player.rivals.map(r => `<option value="${r.id}">${r.avatar || "🎮"} ${escapeHTML(r.name)} ($${(r.cash || 0).toLocaleString()})</option>`).join("");
+      if (currentVal) select.value = currentVal;
+    }
+
+    document.querySelectorAll(".btn-sabotage").forEach(btn => {
+      btn.onclick = async () => {
+        const type = btn.dataset.sabotage;
+        const cost = parseInt(btn.dataset.cost, 10);
+        const targetId = document.getElementById("sabotageTargetSelect").value;
+
+        if (!targetId) return alert("Select a target player first.");
+        if (player.cash < cost) return alert(`You need $${cost} to launch this sabotage.`);
+
+        const target = player.rivals.find(r => r.id === targetId);
+        if (!target) return;
+
+        player.cash -= cost;
+        playTone("buy");
+
+        if (player.isDemo) {
+          alert(`You launched a (${type}) sabotage against ${target.name}!`);
+          updateStudentHUD();
+          return;
+        }
+
+        const targetRef = doc(db, "gimkit_rooms", player.roomCode, "players", targetId);
+        const targetSnap = await getDoc(targetRef);
+        if (targetSnap.exists()) {
+          const tData = targetSnap.data();
+          if (tData.hasShield) {
+            await updateDoc(targetRef, { hasShield: false });
+            await pushRoomEvent(`🛡️ ${tData.name}'s shield blocked ${player.name}'s attack!`);
+          } else {
+            if (type === "steal") {
+              const stolen = Math.round((tData.cash || 0) * 0.15);
+              await updateDoc(targetRef, { cash: Math.max(0, (tData.cash || 0) - stolen) });
+              player.cash += stolen;
+              await pushRoomEvent(`🦝 ${player.name} stole $${stolen} from ${tData.name}!`);
+            } else {
+              await updateDoc(targetRef, {
+                sabotage: { id: Date.now(), type, from: player.name }
+              });
+              const label = type === "freeze" ? "froze" : "blurred";
+              await pushRoomEvent(`⚡ ${player.name} ${label} ${tData.name}'s screen!`);
+            }
+          }
+        }
+
+        updateStudentHUD();
+        syncPlayerToFirestore();
+      };
+    });
+
+    function triggerSabotageEffect(sab) {
+      if (sab.type === "freeze") {
+        const overlay = document.getElementById("freezeOverlay");
+        const timerText = document.getElementById("freezeTimerBig");
+        document.getElementById("freezeFromText").textContent = `${sab.from} froze your screen.`;
+        overlay.classList.remove("hidden");
+
+        let sec = 8;
+        timerText.textContent = `${sec}s`;
+        const iv = setInterval(() => {
+          sec--;
+          timerText.textContent = `${sec}s`;
+          if (sec <= 0) {
+            clearInterval(iv);
+            overlay.classList.add("hidden");
+          }
+        }, 1000);
+      } else if (sab.type === "blur") {
+        const qArea = document.getElementById("studentQuestionArea");
+        qArea.classList.add("blurred-sabotage");
+        setTimeout(() => qArea.classList.remove("blurred-sabotage"), 10000);
+      }
+    }
+  </script>
+</body>
+</html>
